@@ -1,1 +1,372 @@
-test
+
+# Data & Secrets Trace
+### Azure Storage Security | Identity, Networking, Secrets & Data Exposure
+
+**Investigation Type:** End-to-End Data Access Trace / Security Posture Assessment  
+**Platform:** Microsoft Azure  
+**Access Level:** Reader (Read-Only)  
+**Focus:** Azure Storage, RBAC, Managed Identity, Private Endpoints, Azure Key Vault, and Data Exposure
+
+---
+
+## 1. The Investigation
+
+**The Ticket:**
+
+> [Insert the original application team's ticket or question from the lab.]
+
+**Objective:**
+
+Trace how an application securely accesses its data and credentials within Azure, verify that the primary storage resource follows appropriate security practices, and investigate whether additional resources introduce unintended exposure.
+
+This investigation examines five areas:
+
+1. Storage account configuration and data location.
+2. Authentication methods and identity permissions.
+3. Private network connectivity.
+4. Secure credential retrieval using Key Vault.
+5. Additional storage resources and potential data exposure.
+
+---
+
+## 2. Investigation Findings
+
+### Stop 1: The Data — Identifying the Storage Resource
+
+**What I checked:**
+
+I examined the primary Azure Storage account to identify where the application's data is stored, what storage services are configured, and which redundancy options are enabled.
+
+**What I found:**
+
+| Configuration | Value |
+|---|---|
+| Storage Account | [Storage account name] |
+| Resource Group | [Resource group name] |
+| Storage Type | [Storage account type] |
+| Performance Tier | [Standard / Premium] |
+| Redundancy | [LRS / ZRS / GRS / GZRS / Other] |
+| Storage Services | [Blob / File / Queue / Table] |
+| Location | [Azure region] |
+
+[Describe the storage account configuration and where the application data resides.]
+
+**What this means:**
+
+Understanding the storage account configuration establishes the foundation for investigating how the application accesses its data.
+
+The storage type and redundancy settings determine how the data is stored and replicated, while the remaining security controls determine who can access it and through which network paths.
+
+**Evidence:**
+
+![Azure Storage Account Configuration](Images/DATASECRETS1.png)
+
+<sub><i>Figure 1. Azure Storage account configuration showing the primary data resource, storage type, and redundancy settings.</i></sub>
+
+---
+
+### Stop 2: The Key Posture — Evaluating Authentication and Authorization
+
+**What I checked:**
+
+I reviewed the storage account's authentication settings and Azure role assignments to determine whether access relies on shared keys or Microsoft Entra ID identities.
+
+**What I found:**
+
+| Security Control | Observed Configuration |
+|---|---|
+| Shared Key Access | [Enabled / Disabled] |
+| Storage Account Public Access | [Configuration] |
+| Application Identity | [Managed identity name] |
+| Assigned RBAC Role | [Role name] |
+| Assignment Scope | [Storage account / Container / Other] |
+
+The lab describes a primary storage account configured to use identity-based access rather than shared-key authentication.
+
+[Document the actual shared-key setting, identity, assigned role, and permissions verified in Azure.]
+
+**What this means:**
+
+Disabling shared-key authorization for supported storage services reduces reliance on long-lived account keys and requires supported requests to use identity-based authentication.
+
+Azure RBAC determines what operations an identity can perform and the scope where those permissions apply.
+
+This follows the principle of least privilege when the application receives only the permissions necessary to perform its intended operations.
+
+However, disabling shared-key access does not automatically eliminate every possible authentication or anonymous access mechanism. Those settings must be reviewed separately.
+
+**Evidence:**
+
+![Azure Storage Authentication and RBAC](Images/DATASECRETS2.png)
+
+<sub><i>Figure 2. Storage authentication configuration and application identity permissions used to assess access controls.</i></sub>
+
+---
+
+### Stop 3: The Network — Tracing Private Connectivity
+
+**What I checked:**
+
+I examined the storage account's networking configuration and associated private endpoint to determine how the application reaches its data without using a publicly accessible storage endpoint.
+
+**What I found:**
+
+| Configuration | Value |
+|---|---|
+| Public Network Access | [Enabled / Disabled] |
+| Private Endpoint | [Endpoint name] |
+| Private IP Address | [Private IP] |
+| VNet | [VNet name] |
+| Subnet | [Subnet name] |
+| Private DNS Zone | [DNS zone name] |
+
+[Describe the observed private endpoint and public network access configuration.]
+
+**What this means:**
+
+Azure Private Link allows the application to reach the storage service using a private endpoint associated with a virtual network.
+
+Private DNS can resolve the storage service's hostname to the private endpoint's IP address, allowing the application to connect without relying on a public storage endpoint.
+
+This reduces the storage account's public network exposure while maintaining private connectivity for authorized workloads.
+
+Private connectivity does not replace identity-based authorization. Both network controls and access permissions must be configured correctly.
+
+**Evidence:**
+
+![Azure Private Endpoint Networking](Images/DATASECRETS3.png)
+
+<sub><i>Figure 3. Storage networking configuration showing the private endpoint and applicable public network access restrictions.</i></sub>
+
+---
+
+### Stop 4: The Secret — Securing Application Credentials
+
+**What I checked:**
+
+I reviewed Azure Key Vault and the application's managed identity configuration to determine how the application obtains its connection information at runtime.
+
+**What I found:**
+
+| Configuration | Value |
+|---|---|
+| Key Vault | [Vault name] |
+| Application Identity | [Managed identity] |
+| Secret | [Non-sensitive description only] |
+| Authorization Model | [Azure RBAC / Access policies] |
+| Assigned Permissions | [Permission or role] |
+| Secret Retrieval Method | [Observed method] |
+
+The lab describes an application using a managed identity to retrieve connection information from Azure Key Vault.
+
+[Document how you verified the identity's permissions and the secret retrieval configuration without exposing secret values.]
+
+**What this means:**
+
+A managed identity allows an Azure workload to authenticate to supported services without storing a separate application credential in its source code or configuration.
+
+Azure Key Vault provides centralized storage and access control for sensitive application secrets.
+
+This reduces the risk of credential exposure through hardcoded values, configuration files, or source repositories.
+
+The application still requires the appropriate Key Vault permissions, and the retrieved secret must be handled securely at runtime.
+
+**Evidence:**
+
+![Azure Key Vault and Managed Identity](Images/DATASECRETS4.png)
+
+<sub><i>Figure 4. Azure Key Vault and managed identity configuration used to evaluate the application's secret retrieval process. Secret values have not been included.</i></sub>
+
+---
+
+### Stop 5: The Second Copy — Investigating Unintended Exposure
+
+**What I checked:**
+
+After reviewing the primary storage account, I expanded the investigation to inspect other resources within the same resource group.
+
+The objective was to identify additional data locations that might not follow the same security controls as the primary resource.
+
+**What I found:**
+
+The lab identifies a second storage account containing a copy of the protected data.
+
+Unlike the primary storage resource, this second account is described as allowing anonymous public access.
+
+| Security Control | Primary Storage | Secondary Storage |
+|---|---|---|
+| Shared Key Access | [Verified setting] | [Verified setting] |
+| Public Network Access | [Verified setting] | [Verified setting] |
+| Anonymous Blob Access | [Verified setting] | [Verified setting] |
+| Private Endpoint | [Verified configuration] | [Verified configuration] |
+| Identity-Based Access | [Verified configuration] | [Verified configuration] |
+| Data Contents | [Description] | [Description] |
+
+[Describe the second storage account, its observed configuration, and the evidence indicating that it contains a copy of the data.]
+
+**What this means:**
+
+The primary storage account's security controls cannot protect copies of the same data stored in separately configured resources.
+
+An anonymously accessible copy can create an alternative path to the data that bypasses the protections applied to the primary account.
+
+This demonstrates why security assessments must consider the full data footprint rather than evaluating only the resource named in the original ticket.
+
+The finding also highlights the risks associated with temporary storage accounts, backups, and duplicated data that remain accessible after their original purpose has ended.
+
+**Evidence:**
+
+![Azure Secondary Storage Exposure](Images/DATASECRETS5.png)
+
+<sub><i>Figure 5. Secondary storage resource configuration showing the security setting associated with the potential anonymous data exposure.</i></sub>
+
+---
+
+## 3. Security Architecture — Primary vs. Secondary Storage
+
+The diagram illustrates the security contrast described by the lab.
+
+```mermaid
+flowchart LR
+    subgraph PRIMARY["PRIMARY STORAGE — PROTECTED"]
+        direction TB
+        A["Application"]
+        B["Managed Identity"]
+        C["Azure Key Vault"]
+        D["Private Endpoint"]
+        E["Primary Storage"]
+        A --> B
+        B -->|"Authorized secret retrieval"| C
+        A -->|"Private connection"| D
+        D --> E
+    end
+
+    subgraph SECONDARY["SECONDARY STORAGE — EXPOSED"]
+        direction TB
+        F["Anonymous Client"]
+        G["Publicly Accessible Copy"]
+        F -->|"Anonymous blob request"| G
+    end
+
+    E -. "Same data copied" .-> G
+
+    style E fill:#176449,color:#fff,stroke:#176449
+    style G fill:#9B3030,color:#fff,stroke:#9B3030
+    style F fill:#5E3030,color:#fff,stroke:#5E3030
+    style D fill:#1F5A87,color:#fff
+    style C fill:#1F5A87,color:#fff
+```
+
+<sub><i>Figure 6. Conceptual comparison of the primary storage security controls and an anonymously accessible secondary copy. The diagram illustrates the lab's reported configuration and does not represent a captured attacker session.</i></sub>
+
+---
+
+## 4. Key Finding — Security Controls Do Not Follow Duplicated Data
+
+The most significant finding was not a failure in the primary storage account's configuration.
+
+The primary resource had multiple security controls intended to protect access to its data, including identity-based authentication, private networking, and controlled secret retrieval.
+
+However, a separate copy of the data existed in another storage resource without equivalent protections.
+
+This created a potential alternative access path that did not require an attacker to defeat the primary storage account's security controls.
+
+**Investigation takeaway:**
+
+Securing a resource does not automatically secure every copy of its data.
+
+A complete security assessment must identify where sensitive data exists, how it is accessed, and whether consistent security controls protect each location.
+
+---
+
+## 5. The Answer — Investigation Summary
+
+> **To: Application / Security Team**
+>
+> **Subject: Azure Data Access Investigation — Security Posture and Additional Exposure**
+>
+> I reviewed the application's Azure data-access configuration across storage, identity permissions, networking, and Key Vault.
+>
+> The primary storage resource follows the security architecture described in the ticket, using identity-based access, private connectivity, and controlled secret retrieval.
+>
+> However, expanding the review to additional resources in the same resource group revealed a secondary storage account containing a copy of the data with weaker access restrictions.
+>
+> The lab identifies anonymous public access on the secondary resource, introducing an alternative path to the data that bypasses the primary account's protections.
+>
+> I recommend validating the secondary copy's business purpose, confirming its exposure and access permissions, and restricting or removing the resource as appropriate.
+>
+> The primary storage configuration alone should not be considered proof that all copies of the data are adequately protected.
+
+---
+
+## 6. Security Recommendations
+
+### Immediate Remediation
+
+1. **Validate the exposed copy:** Confirm whether the secondary resource contains sensitive, production, or otherwise protected data.
+2. **Restrict anonymous access:** Disable unnecessary anonymous blob access and validate related storage access settings.
+3. **Review network exposure:** Determine whether public network access is required and restrict it according to business needs.
+4. **Evaluate data retention:** Remove unnecessary duplicate data after confirming ownership, retention requirements, and dependencies.
+5. **Assess potential exposure:** Review available access logs and monitoring evidence to determine whether the resource was accessed unexpectedly.
+
+### Preventive Controls
+
+- Use Azure Policy to audit or deny storage configurations that permit unauthorized public or anonymous access.
+- Maintain visibility into storage accounts and data copies across resource groups and subscriptions.
+- Establish lifecycle and expiration procedures for temporary storage resources.
+- Monitor configuration changes that affect network exposure and storage authorization.
+- Periodically review storage permissions, anonymous access settings, and unused resources.
+
+---
+
+## 7. What I Learned
+
+**Lesson 1 — Security Requires Data Visibility**
+
+[Explain what you learned about identifying every location where data is stored, including backups and temporary copies.]
+
+**Lesson 2 — Secure Access Requires Multiple Controls**
+
+[Explain what you learned about the relationship between identity-based authentication, private networking, managed identities, and Key Vault.]
+
+### What Surprised Me
+
+[Explain why discovering a second, less-protected copy of the data changed your understanding of the primary resource's security posture.]
+
+---
+
+## 8. Investigation Outcome
+
+The investigation connected multiple Azure security concepts into a single end-to-end data access assessment.
+
+It demonstrated the importance of verifying correctly configured security controls while also expanding the investigation to identify exposures outside the original scope.
+
+**Skills Demonstrated:**
+
+- Azure Storage security posture assessment
+- Microsoft Entra ID and Azure RBAC analysis
+- Managed identity authorization review
+- Private Endpoint and network access validation
+- Azure Key Vault configuration analysis
+- Cloud resource inventory and data exposure identification
+- Security misconfiguration detection
+- Remediation and preventive control recommendations
+- Technical investigation documentation
+
+**Investigation Limitations:**
+
+This investigation was conducted with read-only access. Findings reflect observed resource configurations and the lab's documented scenario.
+
+No unauthorized data retrieval, remediation changes, or live exploitation were performed.
+
+---
+
+## 9. References
+
+- [Microsoft Learn — Azure Storage Security Overview](https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations)
+- [Microsoft Learn — Prevent Anonymous Read Access to Blob Data](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent)
+- [Microsoft Learn — Authorize Access to Blob Data](https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-access-azure-active-directory)
+- [Microsoft Learn — Azure Private Endpoints for Storage](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints)
+- [Microsoft Learn — Managed Identities for Azure Resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
+- [Microsoft Learn — Azure Key Vault Overview](https://learn.microsoft.com/en-us/azure/key-vault/general/overview)
+- Mad Hat Labs — Data & Secrets Trace, Week 6 Lab
