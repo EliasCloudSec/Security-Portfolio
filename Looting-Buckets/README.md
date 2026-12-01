@@ -13,7 +13,7 @@
 
 **The Ticket:**
 
-> [Insert the original application team's ticket or question from the lab.]
+> Operative, a developer asked how their app reaches the customer data. The connection string lives in a Key Vault secret, but that's all they know. Your job is to trace the full flow: from the storage account that holds the data, to how it's exposed on the network, back to the vault the secret lives in, and finally to the secret value itself.
 
 **Objective:**
 
@@ -41,15 +41,15 @@ I examined the primary Azure Storage account to identify where the application's
 
 | Configuration | Value |
 |---|---|
-| Storage Account | [Storage account name] |
-| Resource Group | [Resource group name] |
-| Storage Type | [Storage account type] |
-| Performance Tier | [Standard / Premium] |
-| Redundancy | [LRS / ZRS / GRS / GZRS / Other] |
+| Storage Account | [Redacted] |
+| Resource Group | [Redacted] |
+| Storage Type | [StorageV2 (general purpose v2)] |
+| Performance Tier | [Standard] |
+| Redundancy | [GZRS] |
 | Storage Services | [Blob / File / Queue / Table] |
-| Location | [Azure region] |
+| Location | [centralus] |
 
-[Describe the storage account configuration and where the application data resides.]
+After examining the storage account overview and JSON configuration and the Endpoints blade, I identified a general-purpose v2 storage account supporting Azure Blob Storage and other storage services. The JSON configuration lists multiple service endpoints, including Blob, File, Queue, and Table, confirming the account's available storage capabilities.
 
 **What this means:**
 
@@ -59,7 +59,7 @@ The storage type and redundancy settings determine how the data is stored and re
 
 **Evidence:**
 
-![Azure Storage Account Configuration](Images/DATASECRETS1.png)
+![Azure Storage Account Configuration](Images/Bucketlooting1.png)
 
 <sub><i>Figure 1. Azure Storage account configuration showing the primary data resource, storage type, and redundancy settings.</i></sub>
 
@@ -75,15 +75,17 @@ I reviewed the storage account's authentication settings and Azure role assignme
 
 | Security Control | Observed Configuration |
 |---|---|
-| Shared Key Access | [Enabled / Disabled] |
-| Storage Account Public Access | [Configuration] |
-| Application Identity | [Managed identity name] |
-| Assigned RBAC Role | [Role name] |
-| Assignment Scope | [Storage account / Container / Other] |
+| Shared Key Access | [Disabled] |
+| Storage Account Public Access | [Not yet verified] |
+| Application Identity | [Redacted] |
+| Assigned RBAC Role | [Storage Blob Data Contributor] |
+| Assignment Scope | [Storage account] |
 
 The lab describes a primary storage account configured to use identity-based access rather than shared-key authentication.
 
-[Document the actual shared-key setting, identity, assigned role, and permissions verified in Azure.]
+After examining the storage account's configuration and IAM role assignments, I confirmed that Shared Key Access is disabled, preventing authentication using storage account keys for supported services. The selected identity has the `Storage Blob Data Contributor` role assigned at the storage account level, granting permissions to read, write, and delete Blob data within that scope. Anonymous Blob access is also disabled, preventing unauthenticated access to Blob data.
+
+The identity's name was redacted in the evidence, so its status as the application's managed identity has not yet been independently verified.
 
 **What this means:**
 
