@@ -41,13 +41,13 @@ I examined the primary Azure Storage account to identify where the application's
 
 | Configuration | Value |
 |---|---|
-| Storage Account | [Redacted] |
-| Resource Group | [Redacted] |
-| Storage Type | [StorageV2 (general purpose v2)] |
-| Performance Tier | [Standard] |
-| Redundancy | [GZRS] |
-| Storage Services | [Blob / File / Queue / Table] |
-| Location | [centralus] |
+| Storage Account | Redacted |
+| Resource Group | Redacted |
+| Storage Type | StorageV2 (general purpose v2) |
+| Performance Tier | Standard |
+| Redundancy | GZRS |
+| Storage Services | Blob / File / Queue / Table |
+| Location | centralus |
 
 After examining the storage account overview and JSON configuration and the Endpoints blade, I identified a general-purpose v2 storage account supporting Azure Blob Storage and other storage services. The JSON configuration lists multiple service endpoints, including Blob, File, Queue, and Table, confirming the account's available storage capabilities.
 
@@ -75,11 +75,11 @@ I reviewed the storage account's authentication settings and Azure role assignme
 
 | Security Control | Observed Configuration |
 |---|---|
-| Shared Key Access | [Disabled] |
-| Storage Account Public Access | [Not yet verified] |
-| Application Identity | [Redacted] |
-| Assigned RBAC Role | [Storage Blob Data Contributor] |
-| Assignment Scope | [Storage account] |
+| Shared Key Access | Disabled |
+| Storage Account Public Access | Not yet verified |
+| Application Identity | Redacted |
+| Assigned RBAC Role | Storage Blob Data Contributor |
+| Assignment Scope | Storage account |
 
 The lab describes a primary storage account configured to use identity-based access rather than shared-key authentication.
 
