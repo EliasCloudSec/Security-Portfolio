@@ -115,14 +115,12 @@ I examined the storage account's networking configuration and associated private
 
 | Configuration | Value |
 |---|---|
-| Public Network Access | [Enabled / Disabled] |
-| Private Endpoint | [Endpoint name] |
-| Private IP Address | [Private IP] |
-| VNet | [VNet name] |
-| Subnet | [Subnet name] |
-| Private DNS Zone | [DNS zone name] |
+| Public Network Access | Disabled |
+| Private Endpoint | Redacted |
+| Private IP Address | 10.70.1.36 |
+| VNet | Redacted |
 
-[Describe the observed private endpoint and public network access configuration.]
+After examining the storage account's associated private endpoint, I identified the private IP address 10.70.1.36 and confirmed that the DNS configuration references the same hostname associated with the storage account. This establishes the relationship between the storage service and its private endpoint.
 
 **What this means:**
 
