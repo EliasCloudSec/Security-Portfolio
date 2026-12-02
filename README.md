@@ -15,7 +15,7 @@ Contact: Elias94perez@hotmail.com · https://www.linkedin.com/in/elias-perez-bb1
 | 3 | Privilege Audit | RBAC and least privilege | [Privilege Audit](./Privilege-Audit) |
 | 4 | Spin Up and Lock Down | Compute attack surface | [Formerly Friday Delpoy](./The-Friday-Deploy) |
 | 5 | Network the Operative | Network segmentation | [Network like an Operative](./Network-Like-An-Operative) |
-| 6 | Bucket Looting | Storage exposure hunting | coming, week 6 |
+| 6 | Bucket Looting | Storage exposure hunting | [Bucket Looting](./Looting-Buckets) |
 | 7 | Find the Anomaly | Log analysis and KQL | coming, week 7 |
 | 8 | Hunt the Threat | SIEM operations (Sentinel) | coming, week 8 |
 | 9 | Score the Tenant | Cloud security posture | coming, week 9 |
