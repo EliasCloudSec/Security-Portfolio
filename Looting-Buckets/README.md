@@ -370,4 +370,4 @@ No unauthorized data retrieval, remediation changes, or live exploitation were p
 - [Microsoft Learn — Azure Private Endpoints for Storage](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints)
 - [Microsoft Learn — Managed Identities for Azure Resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
 - [Microsoft Learn — Azure Key Vault Overview](https://learn.microsoft.com/en-us/azure/key-vault/general/overview)
-- Mad Hat Labs — Data & Secrets Trace, Week 6 Lab
+
