@@ -150,16 +150,16 @@ I reviewed Azure Key Vault and the application's managed identity configuration 
 
 | Configuration | Value |
 |---|---|
-| Key Vault | [Vault name] |
-| Application Identity | [Managed identity] |
-| Secret | [Non-sensitive description only] |
-| Authorization Model | [Azure RBAC / Access policies] |
-| Assigned Permissions | [Permission or role] |
-| Secret Retrieval Method | [Observed method] |
+| Key Vault | Redacted |
+| Application Identity | User Managed |
+| Secret | app-db-connection (value redacted) |
+| Authorization Model | Azure RBAC |
+| Assigned Permissions | Key Vault Secrets User |
+| Secret Retrieval Method | Managed Identity → Microsoft Entra ID → Azure Key Vault |
 
 The lab describes an application using a managed identity to retrieve connection information from Azure Key Vault.
 
-[Document how you verified the identity's permissions and the secret retrieval configuration without exposing secret values.]
+After examining Azure Key Vault, I confirmed that the `app-db-connection` secret was enabled and contained an active version with a stored value. I verified that access permissions were managed through Azure RBAC and that the application's user-assigned managed identity had the `Key Vault Secrets User` role, allowing it to retrieve secret values. The application uses Microsoft Entra ID authentication through its managed identity to access Key Vault without requiring hardcoded credentials. I also verified the secret through my authorized Azure portal session and redacted its value and identifying information from the screenshots.
 
 **What this means:**
 
@@ -195,14 +195,15 @@ Unlike the primary storage resource, this second account is described as allowin
 
 | Security Control | Primary Storage | Secondary Storage |
 |---|---|---|
-| Shared Key Access | [Verified setting] | [Verified setting] |
-| Public Network Access | [Verified setting] | [Verified setting] |
-| Anonymous Blob Access | [Verified setting] | [Verified setting] |
-| Private Endpoint | [Verified configuration] | [Verified configuration] |
-| Identity-Based Access | [Verified configuration] | [Verified configuration] |
-| Data Contents | [Description] | [Description] |
+| Shared Key Access | Disabled | Not verified |
+| Public Network Access | Disabled | Enabled from all networks |
+| Anonymous Blob Access | Disabled | Appears enabled; verify account/container settings |
+| Private Endpoint | Configured | Not verified |
+| Identity-Based Access | Storage Blob Data Contributor assigned | Not verified |
+| Data Contents | Primary application data | Customer-data export (JSON) |
 
-[Describe the second storage account, its observed configuration, and the evidence indicating that it contains a copy of the data.]
+
+After examining the resource group, I discovered a second storage account containing a customer-data export. Unlike the primary storage account, which had public network access disabled, the secondary account allowed connections from all networks. Further investigation revealed a Blob listing containing `customers-export-2026.json`, which included customer records such as names, email addresses, and subscription plans. The file's metadata indicated that it was created for a temporary migration test and was intended to be deleted. The export also contained a connection string field, raising concerns about potential credential exposure and demonstrating how overlooked copies of data can undermine the security controls protecting the primary resource.
 
 **What this means:**
 
@@ -323,15 +324,15 @@ A complete security assessment must identify where sensitive data exists, how it
 
 **Lesson 1 — Security Requires Data Visibility**
 
-[Explain what you learned about identifying every location where data is stored, including backups and temporary copies.]
+I learned that identifying where data is stored requires investigating beyond the primary resource to include backups, temporary copies, and other storage locations. It's also important to trace the network paths, identities, roles, and secrets associated with accessing that data. Otherwise, overlooked copies or misconfigured permissions can create unintended exposure, even when the primary resource is properly secured.
 
 **Lesson 2 — Secure Access Requires Multiple Controls**
 
-[Explain what you learned about the relationship between identity-based authentication, private networking, managed identities, and Key Vault.]
+I learned how identity-based authentication, private networking, managed identities, and Azure Key Vault work together to secure application access. Managed identities allow applications to authenticate through Microsoft Entra ID without hardcoded credentials, while Azure RBAC determines their permissions. Key Vault securely stores sensitive information and controls which identities can retrieve it, while private networking restricts the paths used to access resources. This investigation reinforced that securing data requires multiple layers of protection working together rather than relying on a single security control.
 
 ### What Surprised Me
 
-[Explain why discovering a second, less-protected copy of the data changed your understanding of the primary resource's security posture.]
+What surprised me was discovering that the primary storage account could have properly configured security controls while the same data remained potentially exposed through a secondary storage account. I learned that evaluating security posture requires looking beyond individual resources and assessing every location where sensitive data exists.
 
 ---
 
