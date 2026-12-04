@@ -46,7 +46,7 @@ I examined the primary Azure Storage account to identify where the application's
 | Storage Type | StorageV2 (general purpose v2) |
 | Performance Tier | Standard |
 | Redundancy | GZRS |
-| Storage Services | Blob / File / Queue / Table |
+| Supported Storage Services | Blob / File / Queue / Table |
 | Location | centralus |
 
 After examining the storage account overview and JSON configuration and the Endpoints blade, I identified a general-purpose v2 storage account supporting Azure Blob Storage and other storage services. The JSON configuration lists multiple service endpoints, including Blob, File, Queue, and Table, confirming the account's available storage capabilities.
@@ -81,8 +81,6 @@ I reviewed the storage account's authentication settings and Azure role assignme
 | Assigned RBAC Role | Storage Blob Data Contributor |
 | Assignment Scope | Storage account |
 
-The lab describes a primary storage account configured to use identity-based access rather than shared-key authentication.
-
 After examining the storage account's configuration and IAM role assignments, I confirmed that Shared Key Access is disabled, preventing authentication using storage account keys for supported services. The selected identity has the `Storage Blob Data Contributor` role assigned at the storage account level, granting permissions to read, write, and delete Blob data within that scope. Anonymous Blob access is also disabled, preventing unauthenticated access to Blob data.
 
 The identity's name was redacted in the evidence, so its status as the application's managed identity has not yet been independently verified.
@@ -95,7 +93,8 @@ Azure RBAC determines what operations an identity can perform and the scope wher
 
 This follows the principle of least privilege when the application receives only the permissions necessary to perform its intended operations.
 
-However, disabling shared-key access does not automatically eliminate every possible authentication or anonymous access mechanism. Those settings must be reviewed separately.
+
+The `Storage Blob Data Contributor` role grants read, write, and delete permissions for Blob data at the storage account scope. Whether this assignment follows the principle of least privilege depends on the application's operational requirements.
 
 **Evidence:**
 
@@ -129,11 +128,13 @@ After examining the storage account's associated private endpoint, I identified 
 
 Azure Private Link allows the application to reach the storage service using a private endpoint associated with a virtual network.
 
-Private DNS can resolve the storage service's hostname to the private endpoint's IP address, allowing the application to connect without relying on a public storage endpoint.
 
-This reduces the storage account's public network exposure while maintaining private connectivity for authorized workloads.
+Azure Private Link provides a private network entry point for accessing the storage service through the associated virtual network.
 
-Private connectivity does not replace identity-based authorization. Both network controls and access permissions must be configured correctly.
+Private DNS can resolve the storage account's hostname to the private endpoint address `10.70.1.36`, allowing authorized workloads to connect without using the storage account's public endpoint.
+
+The configuration supports this private connectivity path, although application-side DNS resolution and traffic flow were not independently tested.
+
 
 **Evidence:**
 
@@ -158,7 +159,7 @@ I reviewed Azure Key Vault and the application's managed identity configuration 
 | Secret | app-db-connection (value redacted) |
 | Authorization Model | Azure RBAC |
 | Assigned Permissions | Key Vault Secrets User |
-| Secret Retrieval Method | Managed Identity → Microsoft Entra ID → Azure Key Vault |
+| Secret Retrieval Method | Managed Identity → Microsoft Entra ID → Azure Key Vault (configured flow; runtime not tested) |
 
 The application is configured with a user-assigned managed identity
 and the `Key Vault Secrets User` role through Azure RBAC.  
