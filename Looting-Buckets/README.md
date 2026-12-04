@@ -99,7 +99,10 @@ However, disabling shared-key access does not automatically eliminate every poss
 
 **Evidence:**
 
-![Azure Storage Authentication and RBAC](Images/DATASECRETS2.png)
+![Azure Storage Authentication and RBAC](Images/Bucketlooting2.png)
+![Azure Storage Authentication and RBAC](Images/Bucketlooting3.png)
+![Azure Storage Authentication and RBAC](Images/Bucketlooting4.png)
+
 
 <sub><i>Figure 2. Storage authentication configuration and application identity permissions used to assess access controls.</i></sub>
 
@@ -134,7 +137,7 @@ Private connectivity does not replace identity-based authorization. Both network
 
 **Evidence:**
 
-![Azure Private Endpoint Networking](Images/DATASECRETS3.png)
+![Azure Private Endpoint Networking](Images/Bucketlooting5.png)
 
 <sub><i>Figure 3. Storage networking configuration showing the private endpoint and applicable public network access restrictions.</i></sub>
 
@@ -173,7 +176,11 @@ The application still requires the appropriate Key Vault permissions, and the re
 
 **Evidence:**
 
-![Azure Key Vault and Managed Identity](Images/DATASECRETS4.png)
+![Azure Key Vault and Managed Identity](Images/Bucketlooting6.png)
+![Azure Key Vault and Managed Identity](Images/Bucketlooting7.png)
+![Azure Key Vault and Managed Identity](Images/Bucketlooting8.png)
+
+
 
 <sub><i>Figure 4. Azure Key Vault and managed identity configuration used to evaluate the application's secret retrieval process. Secret values have not been included.</i></sub>
 
@@ -217,9 +224,17 @@ The finding also highlights the risks associated with temporary storage accounts
 
 **Evidence:**
 
-![Azure Secondary Storage Exposure](Images/DATASECRETS5.png)
+![Azure Secondary Storage Exposure](Images/Bucketlooting9.png)
+![Azure Secondary Storage Exposure](Images/Bucketlooting10.png)
+![Azure Secondary Storage Exposure](Images/Bucketlooting11.png)
 
 <sub><i>Figure 5. Secondary storage resource configuration showing the security setting associated with the potential anonymous data exposure.</i></sub>
+
+![Azure Secondary Storage Exposure](Images/Bucketlooting10.png)
+![Azure Secondary Storage Exposure](Images/Bucketlooting11.png)  
+
+<sub><i>Figure 6. The URL and XML leaks found in the secondary storage account.</i></sub>
+
 
 ---
 
