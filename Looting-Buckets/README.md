@@ -49,7 +49,7 @@ I examined the primary Azure Storage account to identify where the application's
 | Supported Storage Services | Blob / File / Queue / Table |
 | Location | centralus |
 
-After examining the storage account overview and JSON configuration and the Endpoints blade, I identified a general-purpose v2 storage account supporting Azure Blob Storage and other storage services. The JSON configuration lists multiple service endpoints, including Blob, File, Queue, and Table, confirming the account's available storage capabilities.
+After reviewing the storage account overview, JSON configuration, and Endpoints blade, I identified a General Purpose v2 storage account supporting Azure Blob Storage and other storage services.  
 
 **What this means:**
 
@@ -77,7 +77,7 @@ I reviewed the storage account's authentication settings and Azure role assignme
 |---|---|
 | Shared Key Access | Disabled |
 | Anonymous Blob Access | Disabled |
-| Application Identity | Redacted |
+| RBAC Principal | Redacted |
 | Assigned RBAC Role | Storage Blob Data Contributor |
 | Assignment Scope | Storage account |
 
@@ -97,8 +97,7 @@ The `Storage Blob Data Contributor` role grants read, write, and delete permissi
 ![Azure Storage Authentication and RBAC](Images/Bucketlooting3.png)
 ![Azure Storage Authentication and RBAC](Images/Bucketlooting4.png)
 
-
-<sub><i>Figure 2. Storage authentication configuration and application identity permissions used to assess access controls.</i></sub>
+<sub><i>Figure 2. Storage authentication configuration and RBAC role assignment used to evaluate access controls.</i></sub>  
 
 ---
 
@@ -360,7 +359,7 @@ I learned how identity-based authentication, private networking, managed identit
 
 ### What Surprised Me
 
-What surprised me was discovering that the primary storage account could have properly configured security controls while the same data remained potentially exposed through a secondary storage account. I learned that evaluating security posture requires looking beyond individual resources and assessing every location where sensitive data exists.
+What surprised me was discovering that the primary storage account could have properly configured security controls while a secondary storage account allowed anonymous access to a customer-data export. This challenged my initial assumption that securing the primary resource meant its data was adequately protected. I learned that evaluating security posture requires identifying every location where sensitive data exists and verifying the controls protecting each copy.  
 
 ---
 
