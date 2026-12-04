@@ -87,12 +87,9 @@ The identity's name was redacted in the evidence, so its status as the applicati
 
 **What this means:**
 
-Disabling shared-key authorization for supported storage services reduces reliance on long-lived account keys and requires supported requests to use identity-based authentication.
+Disabling shared-key authorization for supported storage services reduces reliance on long-lived account keys and requires supported requests to use identity-based authentication.  
 
-Azure RBAC determines what operations an identity can perform and the scope where those permissions apply.
-
-This follows the principle of least privilege when the application receives only the permissions necessary to perform its intended operations.
-
+Azure RBAC determines what operations an identity can perform and the scope where those permissions apply.  
 
 The `Storage Blob Data Contributor` role grants read, write, and delete permissions for Blob data at the storage account scope. Whether this assignment follows the principle of least privilege depends on the application's operational requirements.
 
@@ -126,14 +123,11 @@ After examining the storage account's associated private endpoint, I identified 
 
 **What this means:**
 
-Azure Private Link allows the application to reach the storage service using a private endpoint associated with a virtual network.
+Azure Private Link allows the application to reach the storage service using a private endpoint associated with a virtual network.  
 
+Private DNS can resolve the storage account's hostname to the private endpoint address `10.70.1.36`, allowing authorized workloads to connect without using the storage account's public endpoint.  
 
-Azure Private Link provides a private network entry point for accessing the storage service through the associated virtual network.
-
-Private DNS can resolve the storage account's hostname to the private endpoint address `10.70.1.36`, allowing authorized workloads to connect without using the storage account's public endpoint.
-
-The configuration supports this private connectivity path, although application-side DNS resolution and traffic flow were not independently tested.
+The configuration supports this private connectivity path, although application-side DNS resolution and traffic flow were not independently tested.  
 
 
 **Evidence:**
@@ -279,7 +273,7 @@ flowchart LR
         F -->|"Anonymous blob request"| G
     end
 
-    E -. "Same data copied" .-> G
+    E -. "Related customer-data export" .-> G
 
     style E fill:#176449,color:#fff,stroke:#176449
     style G fill:#9B3030,color:#fff,stroke:#9B3030
@@ -288,7 +282,9 @@ flowchart LR
     style C fill:#1F5A87,color:#fff
 ```
 
-<sub><i>Figure 6. Conceptual comparison of the primary storage security controls and an anonymously accessible secondary copy. The diagram illustrates the lab's reported configuration and does not represent a captured attacker session.</i></sub>
+
+<sub><i>Figure 8. Conceptual comparison of the primary storage account's security controls and the secondary account's anonymously accessible customer-data export. The diagram represents verified configuration findings and an observed anonymous Blob retrieval, not a captured application traffic flow.</i></sub>
+
 
 ---
 
@@ -316,17 +312,17 @@ A complete security assessment must identify where sensitive data exists, how it
 >
 > **Subject: Azure Data Access Investigation — Security Posture and Additional Exposure**
 >
-> I reviewed the application's Azure data-access configuration across storage, identity permissions, networking, and Key Vault.
+> I reviewed the application's Azure data-access configuration, including storage authentication, identity permissions, private networking, and Key Vault.
 >
-> The primary storage resource follows the security architecture described in the ticket, using identity-based access, private connectivity, and controlled secret retrieval.
+> The primary storage account has Shared Key Access and public network access disabled, with identity-based Blob permissions and a configured private endpoint. The application also has a user-assigned managed identity with Key Vault secret retrieval permissions.
 >
-> However, expanding the review to additional resources in the same resource group revealed a secondary storage account containing a copy of the data with weaker access restrictions.
+> However, expanding the investigation revealed a secondary storage account containing a customer-data export with public network access enabled from all networks.
 >
-> The lab identifies anonymous public access on the secondary resource, introducing an alternative path to the data that bypasses the primary account's protections.
+> I identified an XML Blob listing and successfully retrieved the customer-data export through a separate, unauthenticated browser session without providing credentials or a SAS token. This confirmed anonymous read access to the exported Blob.
 >
-> I recommend validating the secondary copy's business purpose, confirming its exposure and access permissions, and restricting or removing the resource as appropriate.
+> I recommend restricting unnecessary public and anonymous access, reviewing the secondary account's business purpose and data retention requirements, and assessing potential exposure of customer information and connection credentials.
 >
-> The primary storage configuration alone should not be considered proof that all copies of the data are adequately protected.
+> The primary storage account's security controls do not automatically protect additional copies of its data.
 
 ---
 
@@ -339,6 +335,8 @@ A complete security assessment must identify where sensitive data exists, how it
 3. **Review network exposure:** Determine whether public network access is required and restrict it according to business needs.
 4. **Evaluate data retention:** Remove unnecessary duplicate data after confirming ownership, retention requirements, and dependencies.
 5. **Assess potential exposure:** Review available access logs and monitoring evidence to determine whether the resource was accessed unexpectedly.
+6. **Validate Remediation:** After restricting access, verify that unauthenticated requests can no longer retrieve or enumerate the customer-data export. Confirm that legitimate application access continues to function through its intended identity and network configuration.
+
 
 ### Preventive Controls
 
@@ -368,9 +366,9 @@ What surprised me was discovering that the primary storage account could have pr
 
 ## 8. Investigation Outcome
 
-The investigation connected multiple Azure security concepts into a single end-to-end data access assessment.
+This investigation combined storage configuration analysis, identity and authorization review, private networking, and Key Vault inspection to assess the application's data-access architecture.  
 
-It demonstrated the importance of verifying correctly configured security controls while also expanding the investigation to identify exposures outside the original scope.
+Expanding the investigation beyond the original resource revealed a secondary storage account with weaker security restrictions and an anonymously accessible customer-data export, demonstrating the importance of assessing the complete data footprint.  
 
 **Skills Demonstrated:**
 
