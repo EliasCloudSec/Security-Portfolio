@@ -76,7 +76,7 @@ I reviewed the storage account's authentication settings and Azure role assignme
 | Security Control | Observed Configuration |
 |---|---|
 | Shared Key Access | Disabled |
-| Storage Account Public Access | Not yet verified |
+| Anonymous Blob Access | Disabled |
 | Application Identity | Redacted |
 | Assigned RBAC Role | Storage Blob Data Contributor |
 | Assignment Scope | Storage account |
@@ -154,15 +154,20 @@ I reviewed Azure Key Vault and the application's managed identity configuration 
 | Configuration | Value |
 |---|---|
 | Key Vault | Redacted |
-| Application Identity | User Managed |
+| Application Identity | User-Assigned Managed Identity |
 | Secret | app-db-connection (value redacted) |
 | Authorization Model | Azure RBAC |
 | Assigned Permissions | Key Vault Secrets User |
 | Secret Retrieval Method | Managed Identity → Microsoft Entra ID → Azure Key Vault |
 
-The lab describes an application using a managed identity to retrieve connection information from Azure Key Vault.
+The application is configured with a user-assigned managed identity
+and the `Key Vault Secrets User` role through Azure RBAC.  
 
-After examining Azure Key Vault, I confirmed that the `app-db-connection` secret was enabled and contained an active version with a stored value. I verified that access permissions were managed through Azure RBAC and that the application's user-assigned managed identity had the `Key Vault Secrets User` role, allowing it to retrieve secret values. The application uses Microsoft Entra ID authentication through its managed identity to access Key Vault without requiring hardcoded credentials. I also verified the secret through my authorized Azure portal session and redacted its value and identifying information from the screenshots.
+This configuration allows the identity to authenticate through
+Microsoft Entra ID and retrieve authorized secrets from Key Vault.  
+
+The secret was inspected through an authorized Azure portal session.
+Application-side secret retrieval was not independently tested.  
 
 **What this means:**
 
@@ -196,27 +201,30 @@ The objective was to identify additional data locations that might not follow th
 
 **What I found:**
 
-The lab identifies a second storage account containing a copy of the protected data.
+I discovered a second storage account containing a customer-data export. Unlike the primary storage account, which had public network access disabled, the secondary account allowed connections from all networks.
 
-Unlike the primary storage resource, this second account is described as allowing anonymous public access.
+The following table compares the security configurations of both storage accounts:
 
 | Security Control | Primary Storage | Secondary Storage |
 |---|---|---|
 | Shared Key Access | Disabled | Not verified |
 | Public Network Access | Disabled | Enabled from all networks |
-| Anonymous Blob Access | Disabled | Appears enabled; verify account/container settings |
+| Anonymous Blob Access | Disabled | Not independently verified |
 | Private Endpoint | Configured | Not verified |
 | Identity-Based Access | Storage Blob Data Contributor assigned | Not verified |
 | Data Contents | Primary application data | Customer-data export (JSON) |
 
+Further investigation revealed a Blob listing containing `customers-export-2026.json`. The retrieved JSON file contained customer records, including names, email addresses, and subscription plans.
 
-After examining the resource group, I discovered a second storage account containing a customer-data export. Unlike the primary storage account, which had public network access disabled, the secondary account allowed connections from all networks. Further investigation revealed a Blob listing containing `customers-export-2026.json`, which included customer records such as names, email addresses, and subscription plans. The file's metadata indicated that it was created for a temporary migration test and was intended to be deleted. The export also contained a connection string field, raising concerns about potential credential exposure and demonstrating how overlooked copies of data can undermine the security controls protecting the primary resource.
+The file's metadata indicated that it was created for a temporary migration test and was intended to be deleted. The export also contained a connection string field, raising additional concerns about potential credential exposure.
+
+Although public network access was confirmed, anonymous access was not independently verified.
 
 **What this means:**
 
 The primary storage account's security controls cannot protect copies of the same data stored in separately configured resources.
 
-An anonymously accessible copy can create an alternative path to the data that bypasses the protections applied to the primary account.
+The secondary storage account introduces a potential alternative access path that may bypass the protections applied to the primary resource.
 
 This demonstrates why security assessments must consider the full data footprint rather than evaluating only the resource named in the original ticket.
 
@@ -224,17 +232,21 @@ The finding also highlights the risks associated with temporary storage accounts
 
 **Evidence:**
 
-![Azure Secondary Storage Exposure](Images/Bucketlooting9.png)
-![Azure Secondary Storage Exposure](Images/Bucketlooting10.png)
-![Azure Secondary Storage Exposure](Images/Bucketlooting11.png)
+![Azure Resource Group Inventory](Images/Bucketlooting9.png)
 
-<sub><i>Figure 5. Secondary storage resource configuration showing the security setting associated with the potential anonymous data exposure.</i></sub>
+<sub><i>Figure 5. Resource group inventory identifying an additional storage account alongside the primary storage resource.</i></sub>
 
-![Azure Secondary Storage Exposure](Images/Bucketlooting10.png)
-![Azure Secondary Storage Exposure](Images/Bucketlooting11.png)  
+![Secondary Storage Network Configuration](Images/Bucketlooting10.png)
 
-<sub><i>Figure 6. The URL and XML leaks found in the secondary storage account.</i></sub>
+![Secondary Storage Public Access Settings](Images/Bucketlooting11.png)
 
+<sub><i>Figure 6. Secondary storage networking configuration showing public network access enabled from all networks.</i></sub>
+
+![Blob Enumeration Results](Images/Bucketlootingend.png)
+
+![Customer Data Export](Images/Bucketlootingend2.png)
+
+<sub><i>Figure 7. Blob enumeration response and redacted customer-data export containing records and metadata associated with a temporary migration test.</i></sub>
 
 ---
 
