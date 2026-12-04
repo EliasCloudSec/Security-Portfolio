@@ -81,9 +81,7 @@ I reviewed the storage account's authentication settings and Azure role assignme
 | Assigned RBAC Role | Storage Blob Data Contributor |
 | Assignment Scope | Storage account |
 
-After examining the storage account's configuration and IAM role assignments, I confirmed that Shared Key Access is disabled, preventing authentication using storage account keys for supported services. The selected identity has the `Storage Blob Data Contributor` role assigned at the storage account level, granting permissions to read, write, and delete Blob data within that scope. Anonymous Blob access is also disabled, preventing unauthenticated access to Blob data.
-
-The identity's name was redacted in the evidence, so its status as the application's managed identity has not yet been independently verified.
+After examining the storage account's configuration and IAM role assignments, I confirmed that Shared Key Access is disabled, preventing authentication using storage account keys for supported services. The selected identity has the `Storage Blob Data Contributor` role assigned at the storage account level, granting permissions to read, write, and delete Blob data within that scope. Anonymous Blob access is also disabled, preventing unauthenticated access to Blob data.  
 
 **What this means:**
 
@@ -221,7 +219,9 @@ The file's metadata indicated that it was created for a temporary migration test
 
 The primary storage account's security controls cannot protect copies of the same data stored in separately configured resources.
 
-The secondary storage account introduces a potential alternative access path that may bypass the protections applied to the primary resource.
+
+The secondary storage account provided a confirmed anonymous read path to the customer-data export, bypassing the protections applied to the primary storage resource.
+
 
 This demonstrates why security assessments must consider the full data footprint rather than evaluating only the resource named in the original ticket.
 
@@ -384,9 +384,11 @@ Expanding the investigation beyond the original resource revealed a secondary st
 
 **Investigation Limitations:**
 
-This investigation was conducted with read-only access. Findings reflect observed resource configurations and the lab's documented scenario.
+This investigation was conducted within an authorized Azure lab environment using read-only configuration access and an unauthenticated Blob retrieval test.
 
-No unauthorized data retrieval, remediation changes, or live exploitation were performed.
+The test confirmed anonymous read access to the identified customer-data export but did not establish whether other Blobs were publicly accessible or whether the exposed connection string contained functional credentials.
+
+No configuration changes or remediation actions were performed.
 
 ---
 
