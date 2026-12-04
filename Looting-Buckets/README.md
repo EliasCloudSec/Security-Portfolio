@@ -210,16 +210,18 @@ The following table compares the security configurations of both storage account
 |---|---|---|
 | Shared Key Access | Disabled | Not verified |
 | Public Network Access | Disabled | Enabled from all networks |
-| Anonymous Blob Access | Disabled | Not independently verified |
+| Anonymous Blob Access | Disabled | Confirmed — anonymous Blob read |
 | Private Endpoint | Configured | Not verified |
 | Identity-Based Access | Storage Blob Data Contributor assigned | Not verified |
 | Data Contents | Primary application data | Customer-data export (JSON) |
 
-Further investigation revealed a Blob listing containing `customers-export-2026.json`. The retrieved JSON file contained customer records, including names, email addresses, and subscription plans.
+
+Further investigation revealed an XML Blob listing containing `customers-export-2026.json`. I opened the listed Blob URL in a separate, unauthenticated browser session without providing credentials or a SAS token.
+
+The request successfully returned a JSON file containing customer records, including names, email addresses, and subscription plans. This confirmed that the individual Blob was accessible anonymously through the secondary storage account's public endpoint.
 
 The file's metadata indicated that it was created for a temporary migration test and was intended to be deleted. The export also contained a connection string field, raising additional concerns about potential credential exposure.
 
-Although public network access was confirmed, anonymous access was not independently verified.
 
 **What this means:**
 
